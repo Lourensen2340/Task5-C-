@@ -1,6 +1,5 @@
 ﻿namespace Task5.DTO
 {
-    public class BulkUserIdsDto
-    {
-    }
+    public sealed record BulkUserIdsDto(
+    IReadOnlyCollection<long> UserIds);
 }

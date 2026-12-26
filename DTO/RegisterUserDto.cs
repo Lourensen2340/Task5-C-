@@ -1,6 +1,7 @@
 ﻿namespace Task5.DTO
 {
-    public class RegisterUserDto
-    {
-    }
+    public sealed record RegisterUserDto(
+     string Name,
+     string Email,
+     string Password);
 }

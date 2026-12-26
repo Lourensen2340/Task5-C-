@@ -1,6 +1,9 @@
 ﻿namespace Task5.DTO
 {
-    public class ActivityLogCreateDto
-    {
-    }
+    public sealed record ActivityLogCreateDto(
+    long UserId,
+    string Action,
+    string? IpAddress,
+    string? UserAgent,
+    string? MetadataJson);
 }

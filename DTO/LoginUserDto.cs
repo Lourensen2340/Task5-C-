@@ -1,6 +1,7 @@
 ﻿namespace Task5.DTO
 {
-    public class LoginUserDto
-    {
-    }
+    public sealed record LoginUserDto(
+    string Email,
+    string Password,
+    bool RememberMe);
 }

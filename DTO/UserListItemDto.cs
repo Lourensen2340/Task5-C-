@@ -1,6 +1,11 @@
 ﻿namespace Task5.DTO
 {
-    public class UserListItemDto
-    {
-    }
+    public sealed record UserListItemDto(
+    long Id,
+    string Name,
+    string Email,
+    string Status,
+    bool EmailConfirmed,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? LastActivityAt);
 }

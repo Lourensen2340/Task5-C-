@@ -1,6 +1,7 @@
 ﻿namespace Task5.DTO
 {
-    public class EmailConfirmationCreateDto_
-    {
-    }
+    public sealed record EmailConfirmationCreateDto(
+    long UserId,
+    string TokenHash,
+    DateTimeOffset ExpiresAt);
 }

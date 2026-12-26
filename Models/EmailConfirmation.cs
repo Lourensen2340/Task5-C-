@@ -15,5 +15,6 @@
         public DateTimeOffset? UsedAt { get; set; }
 
         public DateTimeOffset CreatedAt { get; set; }
+        public object ConfirmedAt { get; internal set; }
     }
 }

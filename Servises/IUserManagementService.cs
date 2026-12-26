@@ -1,4 +1,6 @@
-﻿namespace Task5.Servises
+﻿using Task5.DTO;
+
+namespace Task5.Servises
 {
         public interface IUserManagementService
         {
@@ -9,5 +11,5 @@
             Task<int> DeleteUsersAsync(IReadOnlyCollection<long> ids, long? actorId, CancellationToken ct = default);
             Task<int> DeleteUnverifiedAsync(long? actorId, CancellationToken ct = default);
         }
-    }
+    
 }

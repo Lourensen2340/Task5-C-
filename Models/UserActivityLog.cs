@@ -9,5 +9,8 @@
         public User User { get; set; } = null!;
 
         public DateTimeOffset OccurredAt { get; set; }
+        public DateTimeOffset CreatedAt { get; internal set; }
+        public string Action { get; internal set; }
+        public string? IpAddress { get; internal set; }
     }
 }

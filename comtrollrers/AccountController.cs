@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc;
+using Task5.DTO;
+using Task5.Servises;
 
 namespace Task5.comtrollrers
 {
@@ -19,7 +21,7 @@ namespace Task5.comtrollrers
             ViewData["ReturnUrl"] = returnUrl;
             return View(new LoginUserDto(string.Empty, string.Empty, false));
         }
-    }
+    
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(

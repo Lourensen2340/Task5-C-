@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Task_5.Contracts;
+//using Task_5.Contracts;
+using Task5.Servises;
 
 namespace Task_5.Controllers;
 

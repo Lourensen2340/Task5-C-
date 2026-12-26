@@ -1,5 +1,5 @@
 ﻿using static Task5.Servises.ServiceContracts;
-
+using Task5.DTO;
 namespace Task5.Servises
 {
     public interface IAuthService

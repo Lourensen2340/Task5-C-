@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-//using Task_5.Contracts;
 using Task_5.Models;
 using Task5.Data;
 using Task5.DTO;
@@ -32,8 +31,8 @@ namespace Task5.repo
                     l.UserId,
                     l.User.Email,
                     l.Action,
-                    l.CreatedAt,
-                    l.IpAddress))
+                    (DateTimeOffset)l.CreatedAt,
+                    l.IpAddress as string))
                 .ToListAsync(ct);
 
         public async Task<(IReadOnlyList<ActivityLogItemDto> Items, int TotalCount)> GetFilteredAsync(
@@ -49,9 +48,9 @@ namespace Task5.repo
             if (!string.IsNullOrWhiteSpace(filter.Action))
                 query = query.Where(l => l.Action == filter.Action);
             if (filter.From.HasValue)
-                query = query.Where(l => l.CreatedAt >= filter.From.Value);
+                query = query.Where(l => (DateTimeOffset)l.CreatedAt >= filter.From.Value);
             if (filter.To.HasValue)
-                query = query.Where(l => l.CreatedAt <= filter.To.Value);
+                query = query.Where(l => (DateTimeOffset)l.CreatedAt <= filter.To.Value);
 
             var total = await query.CountAsync(ct);
 
@@ -64,8 +63,8 @@ namespace Task5.repo
                     l.UserId,
                     l.User.Email,
                     l.Action,
-                    l.CreatedAt,
-                    l.IpAddress))
+                    (DateTimeOffset)l.CreatedAt,
+                    l.IpAddress as string))
                 .ToListAsync(ct);
 
             return (items, total);
@@ -73,7 +72,7 @@ namespace Task5.repo
 
         public Task<int> DeleteOlderThanAsync(DateTimeOffset cutoff, CancellationToken ct = default) =>
             db.UserActivityLogs
-                .Where(l => l.CreatedAt < cutoff)
+                .Where(l => (DateTimeOffset)l.CreatedAt < cutoff)
                 .ExecuteDeleteAsync(ct);
     }
 }

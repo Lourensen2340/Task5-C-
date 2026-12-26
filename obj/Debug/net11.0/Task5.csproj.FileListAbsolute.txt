@@ -199,3 +199,5 @@ C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\refint\Task5.dll
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.pdb
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.genruntimeconfig.cache
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\ref\Task5.dll
+C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.sourcelink.json
+C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\staticwebassets.upToDateCheck.txt

@@ -16,8 +16,11 @@ namespace Task5.repo
 
     public sealed class UserActivityLogRepository(AppDbContext db) : IUserActivityLogRepository
     {
-        public async Task AddAsync(UserActivityLog log, CancellationToken ct = default) =>
+        public async Task AddAsync(UserActivityLog log, CancellationToken ct = default)
+        {
             await db.UserActivityLogs.AddAsync(log, ct);
+            await db.SaveChangesAsync(ct);
+        }
 
         public async Task<IReadOnlyList<ActivityLogItemDto>> GetByUserAsync(
             long userId, int take = 50, CancellationToken ct = default) =>

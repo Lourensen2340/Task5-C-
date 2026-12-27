@@ -1,0 +1,235 @@
+@model IEnumerable<Task5.DTO.UserListItemDto>
+
+@{
+    ViewData["Title"] = "Управление пользователями";
+    var search = ViewData["Search"]?.ToString();
+    var page = (int?)ViewData["Page"] ?? 1;
+    var pageSize = (int?)ViewData["PageSize"] ?? 20;
+    var totalCount = (int?)ViewData["TotalCount"] ?? 0;
+    var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Управление пользователями</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <form method="get" class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Поиск по имени или email..." value="@search">
+                <button type="submit" class="btn btn-primary">Поиск</button>
+                @if (!string.IsNullOrEmpty(search))
+                {
+                    <a href="@Url.Action("Index", new { search = "", page = 1 })" class="btn btn-secondary">Очистить</a>
+                }
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Warning"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            @TempData["Warning"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <p class="text-center text-muted">Пользователи не найдены.</p>
+            }
+            else
+            {
+                <form method="post" id="usersForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 40px;">
+                                        <input type="checkbox" id="selectAll" class="form-check-input">
+                                    </th>
+                                    <th>ID</th>
+                                    <th>Имя</th>
+                                    <th>Email</th>
+                                    <th>Статус</th>
+                                    <th>Почта подтверждена</th>
+                                    <th>Создан</th>
+                                    <th>Последняя активность</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model)
+                                {
+                                    <tr class="@(user.Status == "blocked" ? "table-danger" : "")">
+                                        <td>
+                                            <input type="checkbox" name="selectedIds" value="@user.Id" class="form-check-input user-checkbox">
+                                        </td>
+                                        <td>@user.Id</td>
+                                        <td>@user.Name</td>
+                                        <td>@user.Email</td>
+                                        <td>
+                                            @if (user.Status == "blocked")
+                                            {
+                                                <span class="badge bg-danger">Заблокирован</span>
+                                            }
+                                            else if (user.Status == "unverified")
+                                            {
+                                                <span class="badge bg-warning text-dark">Не подтвержден</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">Активен</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (user.EmailConfirmed)
+                                            {
+                                                <span class="badge bg-success">Да</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Нет</span>
+                                            }
+                                        </td>
+                                        <td>@user.CreatedAt:g</td>
+                                        <td>
+                                            @if (user.LastActivityAt.HasValue)
+                                            {
+                                                @user.LastActivityAt.Value.ToString("g")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="btn-group" role="group">
+                            <button type="submit" formaction="@Url.Action("Block")" class="btn btn-outline-danger" id="blockBtn" disabled>
+                                <i class="bi bi-lock"></i> Заблокировать
+                            </button>
+                            <button type="submit" formaction="@Url.Action("Unblock")" class="btn btn-outline-warning" id="unblockBtn" disabled>
+                                <i class="bi bi-unlock"></i> Разблокировать
+                            </button>
+                            <button type="submit" formaction="@Url.Action("Delete")" class="btn btn-outline-danger" id="deleteBtn" disabled onclick="return confirm('Вы уверены?');">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                        </div>
+                        <button type="submit" formaction="@Url.Action("DeleteUnverified")" class="btn btn-outline-secondary">
+                            <i class="bi bi-trash"></i> Удалить неподтвёржённые
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                @if (page > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = 1, search, pageSize })">Первая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = page - 1, search, pageSize })">Предыдущая</a>
+                    </li>
+                }
+
+                @{
+                    int startPage = Math.Max(1, page - 2);
+                    int endPage = Math.Min(totalPages, page + 2);
+
+                    if (startPage > 1)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+
+                    for (int i = startPage; i <= endPage; i++)
+                    {
+                        if (i == page)
+                        {
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link">@i</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i, search, pageSize })">@i</a>
+                            </li>
+                        }
+                    }
+
+                    if (endPage < totalPages)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                }
+
+                @if (page < totalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = page + 1, search, pageSize })">Следующая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = totalPages, search, pageSize })">Последняя</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+<script>
+    // Select all checkbox functionality
+    document.getElementById('selectAll').addEventListener('change', function () {
+        const checkboxes = document.querySelectorAll('.user-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        updateButtonState();
+    });
+
+    // Update button state when individual checkboxes change
+    document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateButtonState);
+    });
+
+    function updateButtonState() {
+        const checkedCount = document.querySelectorAll('.user-checkbox:checked').length;
+        document.getElementById('blockBtn').disabled = checkedCount === 0;
+        document.getElementById('unblockBtn').disabled = checkedCount === 0;
+        document.getElementById('deleteBtn').disabled = checkedCount === 0;
+    }
+</script>

@@ -17,5 +17,6 @@
         public ICollection<EmailConfirmation> EmailConfirmations { get; set; } = new List<EmailConfirmation>();
 
         public ICollection<UserActivityLog> ActivityLogs { get; set; } = new List<UserActivityLog>();
+        public DateTimeOffset? LastActivityAt { get; internal set; }
     }
 }

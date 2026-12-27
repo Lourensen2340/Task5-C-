@@ -49,12 +49,12 @@ internal class Program
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
-        builder.Services.AddScoped<IUserRepository, IUserRepository>();
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IEmailConfirmationRepository, EmailConfirmationRepository>();
         builder.Services.AddScoped<IUserActivityLogRepository, UserActivityLogRepository>();
 
-        builder.Services.AddScoped<IAuthService, IAuthService>();
-        builder.Services.AddScoped<IUserManagementService, IUserManagementService>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 
         var app = builder.Build();
 

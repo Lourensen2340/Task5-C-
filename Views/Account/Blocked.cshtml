@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Аккаунт заблокирован";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <h2 class="card-title text-center text-danger mb-4">
+                        <i class="bi bi-exclamation-triangle"></i> Аккаунт заблокирован
+                    </h2>
+
+                    <p class="text-center mb-4">
+                        Ваш аккаунт был заблокирован. Пожалуйста, свяжитесь с администратором для получения дополнительной информации.
+                    </p>
+
+                    <div class="text-center">
+                        <a href="@Url.Action("Index", "Users")" class="btn btn-primary">На главную</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

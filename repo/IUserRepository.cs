@@ -1,7 +1,7 @@
 ﻿using Task_5.Models;
 using Task5.DTO;
 
-namespace Task5.Servises
+namespace Task5.repo
 {
     public interface IUserRepository
     {

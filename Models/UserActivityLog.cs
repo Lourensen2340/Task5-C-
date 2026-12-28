@@ -1,4 +1,5 @@
-﻿namespace Task_5.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+namespace Task_5.Models
 {
     public class UserActivityLog
     {
@@ -12,5 +13,9 @@
         public DateTimeOffset CreatedAt { get; internal set; }
         public string Action { get; internal set; }
         public string? IpAddress { get; internal set; }
+        //public object LastActivityAt { get; internal set; }
+
+        //[NotMapped]
+        //public object? LastActivityAt { get; set; }
     }
 }

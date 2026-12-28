@@ -1,6 +1,4 @@
 ﻿namespace Task5.DTO
 {
-    public class ForgotPasswordDto
-    {
-    }
+    public sealed record ForgotPasswordDto(string Email);
 }

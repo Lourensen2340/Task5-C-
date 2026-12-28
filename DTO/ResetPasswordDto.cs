@@ -1,6 +1,4 @@
 ﻿namespace Task5.DTO
 {
-    public class ResetPasswordDto
-    {
-    }
+    public sealed record ResetPasswordDto(string Email, string Token, string NewPassword);
 }

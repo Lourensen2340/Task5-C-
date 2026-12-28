@@ -1,6 +1,6 @@
 ﻿using Task5.DTO;
 
-namespace Task5.Servises
+namespace Task5.Contracts
 {
     public interface ServiceContracts
     {

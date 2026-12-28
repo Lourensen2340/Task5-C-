@@ -112,6 +112,7 @@ C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.csproj.CoreCompileInpu
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.RazorAssemblyInfo.cache
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.RazorAssemblyInfo.cs
+C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.sourcelink.json
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\rjimswa.dswa.cache.json
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\rjsmrazor.dswa.cache.json
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\rjsmcshtml.dswa.cache.json
@@ -121,7 +122,7 @@ C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\scopedcss\Pages\Shared\_Layo
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\scopedcss\bundle\Task5.styles.css
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\scopedcss\projectbundle\Task5.bundle.scp.css
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\a39twexebk-{0}-rjdcloqhyr-rjdcloqhyr.gz
-C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\0o9x2ckh3v-{0}-fncu6lxaim-fncu6lxaim.gz
+C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\0o9x2ckh3v-{0}-r28it5rvkg-r28it5rvkg.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\irs7cas4ba-{0}-gmtxue3pxl-gmtxue3pxl.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\sd2zdsyfch-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\eb802a3d30-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
@@ -199,5 +200,4 @@ C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\refint\Task5.dll
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.pdb
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.genruntimeconfig.cache
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\ref\Task5.dll
-C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.sourcelink.json
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\staticwebassets.upToDateCheck.txt

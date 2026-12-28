@@ -1,4 +1,4 @@
-﻿using static Task5.Servises.ServiceContracts;
+﻿using static Task5.Contracts.ServiceContracts;
 using Task5.DTO;
 namespace Task5.Servises
 {

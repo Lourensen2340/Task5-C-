@@ -215,21 +215,35 @@
 
 <script>
     // Select all checkbox functionality
-    document.getElementById('selectAll').addEventListener('change', function () {
-        const checkboxes = document.querySelectorAll('.user-checkbox');
-        checkboxes.forEach(cb => cb.checked = this.checked);
-        updateButtonState();
-    });
+    const selectAll = document.getElementById('selectAll');
+
+    if (selectAll instanceof HTMLInputElement) {
+        selectAll.addEventListener('change', function () {
+            const checkboxes = document.querySelectorAll<HTMLInputElement>('.user-checkbox');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+            updateButtonState();
+        });
+    }
 
     // Update button state when individual checkboxes change
-    document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+    document.querySelectorAll<HTMLInputElement>('.user-checkbox').forEach(checkbox => {
         checkbox.addEventListener('change', updateButtonState);
     });
 
     function updateButtonState() {
-        const checkedCount = document.querySelectorAll('.user-checkbox:checked').length;
-        document.getElementById('blockBtn').disabled = checkedCount === 0;
-        document.getElementById('unblockBtn').disabled = checkedCount === 0;
-        document.getElementById('deleteBtn').disabled = checkedCount === 0;
+        const checkedCount = document.querySelectorAll<HTMLInputElement>('.user-checkbox:checked').length;
+        const blockBtn = document.getElementById('blockBtn');
+        const unblockBtn = document.getElementById('unblockBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+
+        if (blockBtn instanceof HTMLButtonElement) {
+            blockBtn.disabled = checkedCount === 0;
+        }
+        if (unblockBtn instanceof HTMLButtonElement) {
+            unblockBtn.disabled = checkedCount === 0;
+        }
+        if (deleteBtn instanceof HTMLButtonElement) {
+            deleteBtn.disabled = checkedCount === 0;
+        }
     }
 </script>

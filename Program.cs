@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Task_5.Models;
@@ -10,7 +11,7 @@ using Task5.Servises;
 
 internal class Program
 {
-    private static void Main(string[] args)
+    private static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -55,8 +56,19 @@ internal class Program
 
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+        builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+        builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+        builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
+
 
         var app = builder.Build();
+
+        // Apply database migrations
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.MigrateAsync();
+        }
 
         // 5. Pipeline
         if (!app.Environment.IsDevelopment())
@@ -118,3 +130,9 @@ internal class Program
         app.Run();
     }
 }
+
+public sealed class AccountController(
+    IAuthService authService,
+    PasswordResetService passwordResetService) : Controller;
+
+

@@ -1,4 +1,4 @@
-ï»¿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography.X509Certificates;
 using Task_5.Models;
 
@@ -30,12 +30,13 @@ namespace Task5.Data
                       .IsRequired();
                 entity.Property(u => u.LastLoginAt).HasColumnName("last_login_at");
                 entity.Property(u => u.LastSeenAt).HasColumnName("last_seen_at");
+                entity.Property(u => u.LastActivityAt).HasColumnName("last_activity_at");
                 entity.Property(u => u.CreatedAt)
                       .HasColumnName("created_at")
                       .HasDefaultValueSql("NOW()")
                       .IsRequired();
 
-                // Ð£Ð½Ð¸ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Ð¸Ð½Ð´ÐµÐºÑ Ð¿Ð¾ email Ð² Ð½Ð¸Ð¶Ð½ÐµÐ¼ Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ðµ (Ð² PostgreSQL)
+                // Óíèêàëüíûé èíäåêñ ïî email â íèæíåì ðåãèñòðå (â PostgreSQL)
                 entity.HasIndex(u => u.Email)
                       .HasDatabaseName("ix_users_email_lower")
                       .HasMethod("btree")
@@ -79,6 +80,7 @@ namespace Task5.Data
                 entity.HasKey(a => a.Id);
 
                 entity.Property(a => a.Id).HasColumnName("id");
+                //entity.Property(u => u.LastActivityAt).HasColumnName("last_activity_at");
                 entity.Property(a => a.UserId).HasColumnName("user_id").IsRequired();
                 entity.Property(a => a.OccurredAt)
                       .HasColumnName("occurred_at")
@@ -92,7 +94,10 @@ namespace Task5.Data
                       .WithMany(u => u.ActivityLogs)
                       .HasForeignKey(a => a.UserId)
                       .OnDelete(DeleteBehavior.Cascade);
+                //modelBuilder.Entity<UserActivityLog>().Ignore(x => x.LastActivityAt);
+                modelBuilder.Entity<UserActivityLog>().Ignore("LastActivityAt");
             });
         }
     }
 }
+

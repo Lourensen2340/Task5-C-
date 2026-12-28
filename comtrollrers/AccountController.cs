@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc;
 using Task5.DTO;
 using Task5.Servises;
 
 namespace Task5.comtrollrers
 {
     [AllowAnonymous]
-    public sealed class AccountController(IAuthService authService) : Controller
+    public sealed class AccountController(
+        IAuthService authService,
+        IPasswordResetService passwordResetService) : Controller
     {
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
@@ -123,6 +124,27 @@ namespace Task5.comtrollrers
         {
             var raw = User.FindFirstValue(ClaimTypes.NameIdentifier);
             return long.TryParse(raw, out var id) ? id : null;
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPassword() => View();
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordDto model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var template = Url.Action(
+                "ResetPassword",
+                "Account",
+                new { email = "{email}", token = "{token}" },
+                Request.Scheme) ?? "/Account/ResetPassword";
+
+            await passwordResetService.RequestPasswordResetAsync(model, template, ct);
+            TempData["Info"] = "Если указанный e-mail зарегистрирован, мы отправили инструкцию по восстановлению пароля.";
+            return RedirectToAction(nameof(Login));
         }
     }
 }

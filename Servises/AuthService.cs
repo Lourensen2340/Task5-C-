@@ -4,7 +4,7 @@ using Task5.Data;
 using Task5.DTO;
 using Task5.repo;
 using Task_5.Models;
-using static Task5.Servises.ServiceContracts;
+using static Task5.Contracts.ServiceContracts;
 
 namespace Task5.Servises
 {

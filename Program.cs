@@ -71,10 +71,16 @@ internal class Program
         }
 
         // 5. Pipeline
-        if (!app.Environment.IsDevelopment())
+        if (app.Environment.IsDevelopment())
         {
-            app.UseExceptionHandler("/Home/Error");
-            app.UseHsts();
+            //app.UseExceptionHandler("/Home/Error");
+            //app.UseHsts();
+
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers.Append("Permissions-Policy", "unload=*");
+                await next();
+            });
         }
 
         app.UseHttpsRedirection();

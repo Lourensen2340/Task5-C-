@@ -13,9 +13,7 @@ namespace Task_5.Models
         public DateTimeOffset CreatedAt { get; internal set; }
         public string Action { get; internal set; }
         public string? IpAddress { get; internal set; }
-        //public object LastActivityAt { get; internal set; }
+        public object LastActivityAt { get; internal set; }
 
-        //[NotMapped]
-        //public object? LastActivityAt { get; set; }
     }
 }

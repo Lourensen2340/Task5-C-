@@ -125,7 +125,6 @@ C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\a39twexebk-{0}-rj
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\0o9x2ckh3v-{0}-r28it5rvkg-r28it5rvkg.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\irs7cas4ba-{0}-gmtxue3pxl-gmtxue3pxl.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\sd2zdsyfch-{0}-61n19gt1b8-61n19gt1b8.gz
-C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\eb802a3d30-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\h85ousg3cp-{0}-m63nr5e1wm-m63nr5e1wm.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\sqjtq94pqq-{0}-gaqwphjnqn-gaqwphjnqn.gz
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\7ggvnpcv7k-{0}-ru2cxr19xd-ru2cxr19xd.gz
@@ -201,3 +200,4 @@ C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.pdb
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\Task5.genruntimeconfig.cache
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\ref\Task5.dll
 C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\staticwebassets.upToDateCheck.txt
+C:\Users\User\Desktop\Task5\Task5\obj\Debug\net11.0\compressed\eb802a3d30-{0}-y36b9sebw6-y36b9sebw6.gz

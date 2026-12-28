@@ -18,6 +18,13 @@ namespace Task5.repo
     {
         public async Task AddAsync(UserActivityLog log, CancellationToken ct = default)
         {
+            if (log.CreatedAt == default)
+                log.CreatedAt = DateTimeOffset.UtcNow;
+            if (log.OccurredAt == default)
+                log.OccurredAt = log.CreatedAt;
+            if (string.IsNullOrWhiteSpace(log.Action))
+                log.Action = "Unknown";
+
             await db.UserActivityLogs.AddAsync(log, ct);
             await db.SaveChangesAsync(ct);
         }
@@ -34,8 +41,8 @@ namespace Task5.repo
                     l.UserId,
                     l.User.Email,
                     l.Action,
-                    (DateTimeOffset)l.CreatedAt,
-                    l.IpAddress as string))
+                    l.CreatedAt,
+                    l.IpAddress))
                 .ToListAsync(ct);
 
         public async Task<(IReadOnlyList<ActivityLogItemDto> Items, int TotalCount)> GetFilteredAsync(
@@ -51,9 +58,9 @@ namespace Task5.repo
             if (!string.IsNullOrWhiteSpace(filter.Action))
                 query = query.Where(l => l.Action == filter.Action);
             if (filter.From.HasValue)
-                query = query.Where(l => (DateTimeOffset)l.CreatedAt >= filter.From.Value);
+                query = query.Where(l => l.CreatedAt >= filter.From.Value);
             if (filter.To.HasValue)
-                query = query.Where(l => (DateTimeOffset)l.CreatedAt <= filter.To.Value);
+                query = query.Where(l => l.CreatedAt <= filter.To.Value);
 
             var total = await query.CountAsync(ct);
 
@@ -66,8 +73,8 @@ namespace Task5.repo
                     l.UserId,
                     l.User.Email,
                     l.Action,
-                    (DateTimeOffset)l.CreatedAt,
-                    l.IpAddress as string))
+                    l.CreatedAt,
+                    l.IpAddress))
                 .ToListAsync(ct);
 
             return (items, total);
@@ -75,7 +82,7 @@ namespace Task5.repo
 
         public Task<int> DeleteOlderThanAsync(DateTimeOffset cutoff, CancellationToken ct = default) =>
             db.UserActivityLogs
-                .Where(l => (DateTimeOffset)l.CreatedAt < cutoff)
+                .Where(l => l.CreatedAt < cutoff)
                 .ExecuteDeleteAsync(ct);
     }
 }

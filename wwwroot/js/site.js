@@ -1,23 +1,37 @@
 ﻿(() => {
+    // important: assignment requires getUniqIdValue.
+    function getUniqIdValue(prefix) {
+        // note: builds a unique DOM identifier.
+        const safePrefix = prefix || 'id';
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return `${safePrefix}-${window.crypto.randomUUID()}`;
+        }
+        return `${safePrefix}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+    }
+
+    window.getUniqIdValue = getUniqIdValue;
+
     const form = document.getElementById('bulkActionsForm');
-    const selectAll = document.querySelector < HTMLInputElement > ('#selectAll');
-    const rowCheckboxes = Array.from(
-        document.querySelectorAll < HTMLInputElement > ('.row-checkbox')
-    );
-    const actionButtons = Array.from(
-        document.querySelectorAll < HTMLButtonElement > ('.bulk-action-btn')
-    );
-    const counter = document.querySelector < HTMLElement > ('#selectedCounter');
+    const selectAll = document.querySelector('#selectAll');
+    const rowCheckboxes = Array.from(document.querySelectorAll('.row-checkbox'));
+    const actionButtons = Array.from(document.querySelectorAll('.bulk-action-btn'));
+
+    rowCheckboxes.forEach((checkbox) => {
+        if (!checkbox.id) {
+            checkbox.id = getUniqIdValue('user');
+        }
+    });
 
     function syncSelectionState() {
+        // nota bene: toolbar stays visible; only enabled/disabled state changes.
         const checkedCount = rowCheckboxes.filter(cb => cb.checked).length;
-
-        if (counter) {
-            counter.textContent = `Выбрано: ${checkedCount}`;
-        }
         actionButtons.forEach(btn => {
             btn.disabled = checkedCount === 0;
         });
+        if (selectAll instanceof HTMLInputElement) {
+            selectAll.checked = rowCheckboxes.length > 0 && checkedCount === rowCheckboxes.length;
+            selectAll.indeterminate = checkedCount > 0 && checkedCount < rowCheckboxes.length;
+        }
     }
 
     selectAll?.addEventListener('change', () => {
@@ -40,13 +54,11 @@
         });
     });
 
-    form?.addEventListener('submit', (e) => {
-        const submitter = e.submitter;
-        const confirmText = submitter?.getAttribute('data-confirm');
-        if (confirmText && !window.confirm(confirmText)) {
-            e.preventDefault();
-        }
-    });
+    if (window.bootstrap) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+            new bootstrap.Tooltip(el);
+        });
+    }
 
     syncSelectionState();
 })();

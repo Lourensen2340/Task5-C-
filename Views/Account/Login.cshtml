@@ -1,70 +1,56 @@
 @model Task5.DTO.LoginUserDto
 
 @{
-    ViewData["Title"] = "Вход";
-    var returnUrl = ViewData["ReturnUrl"];
+    ViewData["Title"] = "Sign in";
+    Layout = "_Layout";
+    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <h2 class="card-title text-center mb-4">Вход</h2>
+<div class="login-shell">
+    <div class="login-panel">
+        <div class="login-brand">THE APP</div>
+        <p class="text-muted small mb-1">Start your journey</p>
+        <h1 class="h4 mb-4">Sign In to The App</h1>
 
-                    @if (ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+        @if (ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+        {
+            <div class="alert alert-danger" role="alert">
+                @foreach (var modelState in ViewData.ModelState.Values)
+                {
+                    foreach (var error in modelState.Errors)
                     {
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            @foreach (var modelState in ViewData.ModelState.Values)
-                            {
-                                @foreach (var error in modelState.Errors)
-                                {
-                                    <div>@error.ErrorMessage</div>
-                                }
-                            }
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
+                        <div>@error.ErrorMessage</div>
                     }
-
-                    <form method="post" action="@Url.Action("Login", "Account")">
-                        @Html.AntiForgeryToken()
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Адрес электронной почты</label>
-                            <input type="email" class="form-control" id="email" name="email" value="@Model.Email" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Пароль</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
-                        <div class="text-center mt-2">
-                            <a href="/Account/ForgotPassword" class="link-primary text-decoration-underline">Забыли пароль?</a>
-                        </div>
-
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe" @(Model.RememberMe ? "checked" : "")>
-                            <label class="form-check-label" for="rememberMe">
-                                Запомнить меня
-                            </label>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100">Вход</button>
-                    </form>
-
-                    <hr>
-
-                    <p class="text-center">
-                        Еще нет аккаунта? <a href="@Url.Action("Register", "Account")">Зарегистрируйтесь</a>
-                    </p>
-                </div>
+                }
             </div>
+        }
+
+        <form method="post" asp-controller="Account" asp-action="Login">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <div class="mb-3">
+                <label for="email" class="form-label">E-mail</label>
+                <input type="email" class="form-control" id="email" name="email" value="@Model.Email" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe" value="true" @(Model.RememberMe ? "checked" : null)>
+                <label class="form-check-label" for="rememberMe">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Sign In</button>
+        </form>
+
+        <div class="d-flex justify-content-between mt-4 small">
+            <span>Don't have an account? <a asp-controller="Account" asp-action="Register">Sign up</a></span>
+            <a asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
         </div>
     </div>
+    <div class="login-art" aria-hidden="true"></div>
 </div>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}

@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Подтверждение e-mail";
+    var success = ViewData["Success"] as bool? ?? false;
+    var message = ViewData["Message"] as string ?? "Не удалось подтвердить e-mail.";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card @(success ? "border-success" : "border-danger")">
+            <div class="card-body text-center">
+                <h2 class="card-title mb-3">Подтверждение e-mail</h2>
+                <p class="mb-4">@message</p>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Перейти ко входу</a>
+            </div>
+        </div>
+    </div>
+</div>

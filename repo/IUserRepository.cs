@@ -21,6 +21,10 @@ namespace Task5.repo
             string status,
             CancellationToken ct = default);
 
+        Task<int> UnblockBulkAsync(
+            IReadOnlyCollection<long> ids,
+            CancellationToken ct = default);
+
         Task<int> DeleteBulkAsync(
             IReadOnlyCollection<long> ids,
             CancellationToken ct = default);

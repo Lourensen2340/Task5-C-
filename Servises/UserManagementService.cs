@@ -22,7 +22,7 @@ namespace Task5.Servises
             CancellationToken ct = default)
         {
             var affected = await users.SetStatusBulkAsync(ids, "blocked", ct);
-            await LogBulkActionAsync("BlockUsers", ids, actorId, ct);
+            await LogActorActionAsync("BlockUsers", actorId, ids, ct);
             return affected;
         }
 
@@ -31,8 +31,8 @@ namespace Task5.Servises
             long? actorId,
             CancellationToken ct = default)
         {
-            var affected = await users.SetStatusBulkAsync(ids, "active", ct);
-            await LogBulkActionAsync("UnblockUsers", ids, actorId, ct);
+            var affected = await users.UnblockBulkAsync(ids, ct);
+            await LogActorActionAsync("UnblockUsers", actorId, ids, ct);
             return affected;
         }
 
@@ -41,35 +41,36 @@ namespace Task5.Servises
             long? actorId,
             CancellationToken ct = default)
         {
-            var affected = await users.DeleteBulkAsync(ids, ct);
-            await LogBulkActionAsync("DeleteUsers", ids, actorId, ct);
-            return affected;
+            await LogActorActionAsync("DeleteUsers", actorId, ids, ct);
+            return await users.DeleteBulkAsync(ids, ct);
         }
 
-        public Task<int> DeleteUnverifiedAsync(
+        public async Task<int> DeleteUnverifiedAsync(
             long? actorId,
-            CancellationToken ct = default) =>
-            users.DeleteUnverifiedAsync(ct);
+            CancellationToken ct = default)
+        {
+            await LogActorActionAsync("DeleteUnverified", actorId, Array.Empty<long>(), ct);
+            return await users.DeleteUnverifiedAsync(ct);
+        }
 
-        private async Task LogBulkActionAsync(
+        private async Task LogActorActionAsync(
             string action,
-            IReadOnlyCollection<long> ids,
             long? actorId,
+            IReadOnlyCollection<long> ids,
             CancellationToken ct)
         {
-            if (ids.Count == 0)
+            if (!actorId.HasValue)
                 return;
 
             var now = timeProvider.GetUtcNow();
-            foreach (var id in ids)
+            var suffix = ids.Count == 0 ? string.Empty : $":{string.Join(',', ids)}";
+            await activityLogs.AddAsync(new UserActivityLog
             {
-                await activityLogs.AddAsync(new UserActivityLog
-                {
-                    UserId = id,
-                    Action = action,
-                    CreatedAt = now
-                }, ct);
-            }
+                UserId = actorId.Value,
+                Action = action + suffix,
+                CreatedAt = now,
+                OccurredAt = now
+            }, ct);
         }
     }
 }

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-//using Task_5.Contracts;
 using Task5.Servises;
 
 namespace Task_5.Controllers;
@@ -31,14 +30,15 @@ public sealed class UsersController(IUserManagementService userManagementService
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Block(
-        long[] selectedIds,
+        long[]? selectedIds,
         string? search = null,
         int page = 1,
         CancellationToken ct = default)
     {
+        selectedIds ??= [];
         if (selectedIds.Length == 0)
         {
-            TempData["Warning"] = "Выберите хотя бы одного пользователя.";
+            TempData["Warning"] = "Select at least one user.";
             return RedirectToAction(nameof(Index), new { page, search });
         }
 
@@ -48,46 +48,48 @@ public sealed class UsersController(IUserManagementService userManagementService
         if (actorId.HasValue && selectedIds.Contains(actorId.Value))
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            TempData["Warning"] = "Ваш аккаунт был заблокирован.";
+            TempData["Warning"] = "Your account has been blocked.";
             return RedirectToAction("Login", "Account");
         }
 
-        TempData["Success"] = $"Заблокировано пользователей: {affected}.";
+        TempData["Success"] = $"Blocked users: {affected}.";
         return RedirectToAction(nameof(Index), new { page, search });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Unblock(
-        long[] selectedIds,
+        long[]? selectedIds,
         string? search = null,
         int page = 1,
         CancellationToken ct = default)
     {
+        selectedIds ??= [];
         if (selectedIds.Length == 0)
         {
-            TempData["Warning"] = "Выберите хотя бы одного пользователя.";
+            TempData["Warning"] = "Select at least one user.";
             return RedirectToAction(nameof(Index), new { page, search });
         }
 
         var actorId = GetCurrentUserId();
         var affected = await userManagementService.UnblockUsersAsync(selectedIds, actorId, ct);
 
-        TempData["Success"] = $"Разблокировано пользователей: {affected}.";
+        TempData["Success"] = $"Unblocked users: {affected}.";
         return RedirectToAction(nameof(Index), new { page, search });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(
-        long[] selectedIds,
+        long[]? selectedIds,
         string? search = null,
         int page = 1,
         CancellationToken ct = default)
     {
+        selectedIds ??= [];
         if (selectedIds.Length == 0)
         {
-            TempData["Warning"] = "Выберите хотя бы одного пользователя.";
+            TempData["Warning"] = "Select at least one user.";
             return RedirectToAction(nameof(Index), new { page, search });
         }
 
@@ -97,11 +99,11 @@ public sealed class UsersController(IUserManagementService userManagementService
         if (actorId.HasValue && selectedIds.Contains(actorId.Value))
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            TempData["Info"] = "Ваш аккаунт был удалён.";
+            TempData["Info"] = "Your account has been deleted.";
             return RedirectToAction("Login", "Account");
         }
 
-        TempData["Success"] = $"Удалено пользователей: {deleted}.";
+        TempData["Success"] = $"Deleted users: {deleted}.";
         return RedirectToAction(nameof(Index), new { page, search });
     }
 
@@ -115,7 +117,7 @@ public sealed class UsersController(IUserManagementService userManagementService
         var actorId = GetCurrentUserId();
         var deleted = await userManagementService.DeleteUnverifiedAsync(actorId, ct);
 
-        TempData["Success"] = $"Удалено неподтверждённых пользователей: {deleted}.";
+        TempData["Success"] = $"Deleted unverified users: {deleted}.";
         return RedirectToAction(nameof(Index), new { page, search });
     }
 

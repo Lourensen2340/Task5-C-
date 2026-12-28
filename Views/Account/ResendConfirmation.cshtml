@@ -1,0 +1,42 @@
+@model Task5.DTO.ResendConfirmationDto
+
+@{
+    ViewData["Title"] = "Повторная отправка письма";
+}
+
+<div class="mx-auto py-4" style="max-width: 420px;">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 text-center mb-3">Подтверждение e-mail</h1>
+            <p class="text-muted small text-center mb-4">
+                Укажите e-mail, и мы отправим новую ссылку для подтверждения.
+            </p>
+
+            @if (ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @foreach (var modelState in ViewData.ModelState.Values)
+                    {
+                        foreach (var error in modelState.Errors)
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    }
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="ResendConfirmation" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Адрес электронной почты</label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Отправить письмо</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a asp-controller="Account" asp-action="Login">Вернуться ко входу</a>
+            </div>
+        </div>
+    </div>
+</div>

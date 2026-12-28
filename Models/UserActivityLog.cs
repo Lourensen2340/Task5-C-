@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-namespace Task_5.Models
+﻿namespace Task_5.Models
 {
     public class UserActivityLog
     {
@@ -10,10 +9,8 @@ namespace Task_5.Models
         public User User { get; set; } = null!;
 
         public DateTimeOffset OccurredAt { get; set; }
-        public DateTimeOffset CreatedAt { get; internal set; }
-        public string Action { get; internal set; }
-        public string? IpAddress { get; internal set; }
-        public object LastActivityAt { get; internal set; }
-
+        public DateTimeOffset CreatedAt { get; set; }
+        public string Action { get; set; } = string.Empty;
+        public string? IpAddress { get; set; }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using System.Net.Mail;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Task5.Servises
@@ -24,6 +23,17 @@ namespace Task5.Servises
             string htmlBody,
             CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(_options.Host))
+            {
+                _logger.LogWarning(
+                    "SMTP не настроен. Письмо для {Email}. Тема: {Subject}. Содержимое:{NewLine}{Body}",
+                    toEmail,
+                    subject,
+                    Environment.NewLine,
+                    htmlBody);
+                return;
+            }
+
             using var client = new SmtpClient(_options.Host, _options.Port)
             {
                 EnableSsl = _options.EnableSsl
@@ -36,8 +46,12 @@ namespace Task5.Servises
                     _options.Password);
             }
 
+            var from = string.IsNullOrWhiteSpace(_options.From)
+                ? "noreply@localhost"
+                : _options.From;
+
             using var message = new MailMessage(
-                _options.From,
+                from,
                 toEmail,
                 subject,
                 htmlBody)
@@ -53,14 +67,4 @@ namespace Task5.Servises
                 toEmail);
         }
     }
-}
-
-public sealed class SmtpOptions
-{
-    public string Host { get; set; } = string.Empty;
-    public int Port { get; set; } = 587;
-    public string? User { get; set; }
-    public string? Password { get; set; }
-    public string From { get; set; } = string.Empty;
-    public bool EnableSsl { get; set; } = true;
 }

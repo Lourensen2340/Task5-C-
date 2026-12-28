@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Task_5.Models;
@@ -9,136 +8,119 @@ using Task5.Data;
 using Task5.repo;
 using Task5.Servises;
 
-internal class Program
+var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddAntiforgery(options =>
 {
-    private static async Task Main(string[] args)
+    options.HeaderName = "X-CSRF-TOKEN";
+});
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
     {
-        var builder = WebApplication.CreateBuilder(args);
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Account/Login";
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    });
 
-        // 1. Строка подключения и EF Core (PostgreSQL)
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+builder.Services.AddAuthorization();
 
-        builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
-        // 2. MVC-контроллеры и анти-CSRF
-        builder.Services.AddControllersWithViews();
-        builder.Services.AddAntiforgery(options =>
-        {
-            options.HeaderName = "X-CSRF-TOKEN";
-        });
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IEmailConfirmationRepository, EmailConfirmationRepository>();
+builder.Services.AddScoped<IUserActivityLogRepository, UserActivityLogRepository>();
 
-        // 3. Cookie Authentication
-        builder.Services
-            .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-            .AddCookie(options =>
-            {
-                options.LoginPath = "/Account/Login";
-                options.LogoutPath = "/Account/Logout";
-                options.AccessDeniedPath = "/Account/Blocked";
-                options.ExpireTimeSpan = TimeSpan.FromDays(7);
-                options.SlidingExpiration = true;
-                options.Cookie.HttpOnly = true;
-                options.Cookie.SameSite = SameSiteMode.Lax;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-            });
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 
-        builder.Services.AddAuthorization();
+var app = builder.Build();
 
-        // 4. Репозитории и сервисы
-        builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-
-        builder.Services.AddScoped<IUserRepository, UserRepository>();
-        builder.Services.AddScoped<IEmailConfirmationRepository, EmailConfirmationRepository>();
-        builder.Services.AddScoped<IUserActivityLogRepository, UserActivityLogRepository>();
-
-        builder.Services.AddScoped<IAuthService, AuthService>();
-        builder.Services.AddScoped<IUserManagementService, UserManagementService>();
-        builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
-        builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
-        builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
-
-
-        var app = builder.Build();
-
-        // Apply database migrations
-        using (var scope = app.Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await db.Database.MigrateAsync();
-        }
-
-        // 5. Pipeline
-        if (app.Environment.IsDevelopment())
-        {
-            //app.UseExceptionHandler("/Home/Error");
-            //app.UseHsts();
-
-            app.Use(async (context, next) =>
-            {
-                context.Response.Headers.Append("Permissions-Policy", "unload=*");
-                await next();
-            });
-        }
-
-        app.UseHttpsRedirection();
-        app.UseStaticFiles();
-
-        app.UseRouting();
-
-        app.UseAuthentication();
-
-        // Проверка актуального статуса пользователя в БД на каждом запросе
-        app.Use(async (context, next) =>
-        {
-            if (context.User.Identity?.IsAuthenticated == true)
-            {
-                var rawId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (!long.TryParse(rawId, out var userId))
-                {
-                    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                    context.Response.Redirect("/Account/Login");
-                    return;
-                }
-
-                var db = context.RequestServices.GetRequiredService<AppDbContext>();
-                var userState = await db.Users
-                    .AsNoTracking()
-                    .Where(u => u.Id == userId)
-                    .Select(u => new { u.Status })
-                    .FirstOrDefaultAsync(context.RequestAborted);
-
-                if (userState is null || string.Equals(userState.Status, "blocked", StringComparison.OrdinalIgnoreCase))
-                {
-                    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
-                    var path = context.Request.Path;
-                    if (!path.StartsWithSegments("/Account/Login", StringComparison.OrdinalIgnoreCase) &&
-                        !path.StartsWithSegments("/Account/Blocked", StringComparison.OrdinalIgnoreCase))
-                    {
-                        context.Response.Redirect(userState is null ? "/Account/Login" : "/Account/Blocked");
-                        return;
-                    }
-                }
-            }
-
-            await next(context);
-        });
-
-        app.UseAuthorization();
-
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Users}/{action=Index}/{id?}");
-
-        app.Run();
-    }
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
 }
 
-public sealed class AccountController(
-    IAuthService authService,
-    PasswordResetService passwordResetService) : Controller;
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Account/Login");
+    app.UseHsts();
+}
 
+app.UseHttpsRedirection();
+app.UseStaticFiles();
 
+app.UseRouting();
+
+app.UseAuthentication();
+
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    // important: skip the existence/blocked check only for registration and login.
+    var skipUserCheck =
+        path.StartsWithSegments("/Account/Login", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/Account/Register", StringComparison.OrdinalIgnoreCase);
+
+    if (!skipUserCheck && context.User.Identity?.IsAuthenticated == true)
+    {
+        var rawId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!long.TryParse(rawId, out var userId))
+        {
+            await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            context.Response.Redirect("/Account/Login");
+            return;
+        }
+
+        var db = context.RequestServices.GetRequiredService<AppDbContext>();
+        var userState = await db.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new { u.Status, u.LastActivityAt })
+            .FirstOrDefaultAsync(context.RequestAborted);
+
+        // note: deleted or blocked users are signed out and sent to the login page.
+        if (userState is null || string.Equals(userState.Status, "blocked", StringComparison.OrdinalIgnoreCase))
+        {
+            await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            context.Response.Redirect("/Account/Login");
+            return;
+        }
+
+        var timeProvider = context.RequestServices.GetRequiredService<TimeProvider>();
+        var now = timeProvider.GetUtcNow();
+        if (userState.LastActivityAt is null || now - userState.LastActivityAt > TimeSpan.FromMinutes(1))
+        {
+            var users = context.RequestServices.GetRequiredService<IUserRepository>();
+            await users.UpdateLastActivityAsync(userId, now, context.RequestAborted);
+        }
+    }
+
+    await next(context);
+});
+
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Users}/{action=Index}/{id?}");
+
+app.Run();

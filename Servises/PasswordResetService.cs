@@ -27,24 +27,36 @@ public sealed class PasswordResetService(
         if (user is null)
             return;
 
-        // Генерируем криптостойкий токен, в БД кладём только SHA-256
+        if (string.Equals(user.Status, "blocked", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var now = timeProvider.GetUtcNow();
+
+        await db.PasswordResetTokens
+            .Where(t => t.UserId == user.Id && t.UsedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct);
+
         var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
             .Replace('+', '-')
             .Replace('/', '_')
             .TrimEnd('=');
         var tokenHash = Sha256Hex(rawToken);
 
-        var now = timeProvider.GetUtcNow();
+        db.PasswordResetTokens.Add(new PasswordResetToken
+        {
+            UserId = user.Id,
+            TokenHash = tokenHash,
+            ExpiresAt = now.AddMinutes(30),
+            CreatedAt = now
+        });
+        await db.SaveChangesAsync(ct);
 
-        // Если у вас уже есть таблица токенов/подтверждений — сохраняйте хэш там
-        // с ExpiresAt = now.AddMinutes(30) и UsedAt = null.
-        // Ниже пример через существующий DbContext/лог:
         var resetLink = resetUrlTemplate
             .Replace("{email}", Uri.EscapeDataString(user.Email))
             .Replace("{token}", Uri.EscapeDataString(rawToken));
 
         var body = $"""
-            <p>Вы запросили восстановление пароля для <b>{user.Email}</b>.</p>
+            <p>Вы запросили восстановление пароля для <b>{System.Net.WebUtility.HtmlEncode(user.Email)}</b>.</p>
             <p><a href="{resetLink}">Сбросить пароль</a></p>
             <p>Ссылка действует 30 минут. Если это были не вы, просто проигнорируйте письмо.</p>
             """;
@@ -55,37 +67,54 @@ public sealed class PasswordResetService(
         {
             UserId = user.Id,
             Action = "PasswordResetRequested",
-            CreatedAt = now
+            CreatedAt = now,
+            OccurredAt = now
         }, ct);
-
-        await db.SaveChangesAsync(ct);
-
-        // Примечание: для реальной проверки токена в ResetPasswordAsync добавьте сущность
-        // PasswordResetToken (UserId, TokenHash, ExpiresAt, UsedAt) и миграцию EF Core.
-        _ = tokenHash;
     }
 
     public async Task<bool> ResetPasswordAsync(ResetPasswordDto dto, CancellationToken ct = default)
     {
+        if (string.IsNullOrWhiteSpace(dto.Email) ||
+            string.IsNullOrWhiteSpace(dto.Token) ||
+            string.IsNullOrEmpty(dto.NewPassword))
+            return false;
+
         var normalized = dto.Email.Trim().ToLowerInvariant();
         var user = await users.GetByEmailNormalizedAsync(normalized, ct);
         if (user is null)
             return false;
 
-        var tokenHash = Sha256Hex(dto.Token);
-        _ = tokenHash;
+        if (string.Equals(user.Status, "blocked", StringComparison.OrdinalIgnoreCase))
+            return false;
 
-        // Проверьте валидность токена (не использован, ExpiresAt > now), затем:
+        var tokenHash = Sha256Hex(dto.Token.Trim());
+        var now = timeProvider.GetUtcNow();
+
+        var resetToken = await db.PasswordResetTokens
+            .Where(t => t.UserId == user.Id && t.TokenHash == tokenHash)
+            .OrderByDescending(t => t.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+
+        if (resetToken is null || resetToken.UsedAt is not null || resetToken.ExpiresAt <= now)
+            return false;
+
         user.PasswordHash = passwordHasher.HashPassword(user, dto.NewPassword);
+        resetToken.UsedAt = now;
+
+        await db.PasswordResetTokens
+            .Where(t => t.UserId == user.Id && t.UsedAt == null && t.Id != resetToken.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct);
+
+        await db.SaveChangesAsync(ct);
 
         await activityLogs.AddAsync(new UserActivityLog
         {
             UserId = user.Id,
             Action = "PasswordResetCompleted",
-            CreatedAt = timeProvider.GetUtcNow()
+            CreatedAt = now,
+            OccurredAt = now
         }, ct);
 
-        await db.SaveChangesAsync(ct);
         return true;
     }
 
